@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    prio:    3 = Herzenswunsch, 2 = würde mich sehr freuen, 1 = kleine Freude
    icon:    brille, kopfhoerer, laptop, film, filter, skihose, kart, tasche,
-            handtuch, dose, buch, pflanze, spruehflasche, geschenk
+            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, geschenk
             (weitere: ski, ticket, helm, hantel, uhr, tastatur, lenkrad, kamera)
    link:    leer lassen = automatische Websuche nach "suche"
    featured: true = wird oben groß als Herzenswunsch Nr. 1 gezeigt
@@ -141,6 +141,24 @@ window.WUNSCHZETTEL = {
       notiz: 'Ein bisschen Grün tut jedem Zimmer gut.',
       details: 'Eine oder mehrere Zimmerpflanzen – gern pflegeleichte.',
       suche: 'pflegeleichte Zimmerpflanzen',
+    },
+    {
+      id: 'deko',
+      titel: 'Deko fürs Zimmer',
+      untertitel: 'damit es gemütlicher wird',
+      kategorie: 'zuhause', prio: 1, preis: 'egal', icon: 'laterne',
+      notiz: 'Ein paar Dinge, die mein Zimmer zu meinem machen.',
+      details: 'Deko für mein Zimmer – Lichter, Kerzen, Kleinigkeiten fürs Regal. Gern etwas Schlichtes in dunklen oder warmen Farben.',
+      suche: 'Zimmer Deko',
+    },
+    {
+      id: 'bilder',
+      titel: 'Bilder für die Wand',
+      untertitel: 'Poster oder Prints mit Rahmen',
+      kategorie: 'zuhause', prio: 1, preis: 'egal', icon: 'bild',
+      notiz: 'Meine Wände sind noch zu leer.',
+      details: 'Bilder, Poster oder Prints für meine Wand, gern mit Rahmen. Motive wie Berge, Ski oder Autos passen gut.',
+      suche: 'Poster mit Rahmen Wand',
     },
     {
       id: 'spruehflasche',
