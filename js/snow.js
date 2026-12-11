@@ -10,6 +10,10 @@
   let W = 0, H = 0, dpr = 1, t = 0, last = 0, running = false;
   let flakes = [], targets = [], bits = [];
   let mouseWind = 0, lastPX = null, lastScroll = scrollY;
+  // Scrollen: nur eine sanfte, gedämpfte Tiefenwirkung statt harter Sprünge
+  let scrollV = 0, scrollAcc = 0;
+  // Schwerkraft in Bildschirm-Koordinaten (Neigung am Handy), Ziel + geglättet
+  let gtx = 0, gty = 1, gx = 0, gy = 1, lastShakeAll = 0;
 
   const dot = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -177,6 +181,100 @@
     ctx.drawImage(dot, f.x - s / 2, f.y - s / 2, s, s);
   }
 
+  // Neue Flocke am Rand gegenüber der Fallrichtung einsetzen
+  function respawn(f, gdx, gdy) {
+    const ax = Math.abs(gdx), ay = Math.abs(gdy);
+    if (Math.random() * (ax + ay) < ay) {
+      f.x = Math.random() * W; f.y = gdy > 0 ? -10 - Math.random() * 40 : H + 10 + Math.random() * 40;
+    } else {
+      f.y = Math.random() * H; f.x = gdx > 0 ? -20 - Math.random() * 30 : W + 20 + Math.random() * 30;
+    }
+  }
+
+  // Liegender Schnee rutscht ab, wenn der Anhänger (durchs Neigen) zu schräg steht
+  function slide(o, gdx, gdy, dt) {
+    if (!o.cols) return;
+    const lgx = gdx * o.cos + gdy * o.sin, lgy = -gdx * o.sin + gdy * o.cos;
+    const slope = Math.atan2(Math.abs(lgx), lgy);
+    // ab ca. 19° Schräglage rutscht er, je steiler desto schneller (px/s)
+    const v = Math.min(170, (slope - 0.33) * 450);
+    if (v <= 0) return;
+    const f = Math.min(0.92, v * dt / CW);
+    const c = o.cols, n = o.n, dir = lgx >= 0 ? 1 : -1;
+    const top = -o.h / 2, x0 = -o.w / 2 + o.inset;
+    let spilled = 0;
+    for (let s = 0; s < n; s++) {
+      const i = dir > 0 ? n - 1 - s : s;
+      const m = c[i] * f * (0.75 + Math.random() * 0.25);
+      if (m <= 0) continue;
+      c[i] -= m;
+      const j = i + dir;
+      if (j < 0 || j >= n) spilled += m; else c[j] += m;
+    }
+    o.spill = (o.spill || 0) + spilled;
+    while (o.spill > 2) {
+      o.spill -= 2;
+      const lx = dir > 0 ? x0 + n * CW : x0, ly = top - Math.random() * 6;
+      bits.push({
+        x: o.cx + lx * o.cos - ly * o.sin, y: o.cy + lx * o.sin + ly * o.cos,
+        vx: dir * (o.cos * 40) + (Math.random() - 0.5) * 30, vy: dir * (o.sin * 40) + (Math.random() - 0.5) * 30,
+        r: 0.9 + Math.random() * 1.6, life: 1.2 + Math.random() * 0.6,
+      });
+    }
+  }
+
+  function shakeAll() {
+    for (const o of targets) if (o.vis) shake(o.el);
+  }
+
+  // Handy-Neigung: Schwerkraftrichtung aus beta/gamma, passend zur Bildschirmdrehung
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+    const dx = Math.sin(g) * Math.cos(b), dy = -Math.sin(b);
+    const ang = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) * Math.PI / 180;
+    const sx = dx * Math.cos(ang) - dy * Math.sin(ang);
+    const sy = -(dx * Math.sin(ang) + dy * Math.cos(ang));
+    const mag = Math.hypot(sx, sy);
+    // flach liegendes Handy: Richtung unklar, dann eher normal nach unten
+    gtx = sx; gty = sy + Math.max(0, 0.35 - mag);
+  }
+
+  // Kräftiges Schütteln wirft den Schnee von allen Anhängern
+  function onMotion(e) {
+    const a = e.acceleration;
+    if (!a || a.x == null) return;
+    const m = Math.hypot(a.x, a.y, a.z);
+    const now = performance.now();
+    if (m > 16 && now - lastShakeAll > 700) { lastShakeAll = now; shakeAll(); }
+  }
+
+  let sensorsOn = false;
+  function enableSensors() {
+    if (sensorsOn) return;
+    sensorsOn = true;
+    addEventListener('deviceorientation', onOrient);
+    addEventListener('devicemotion', onMotion);
+  }
+  // iPhone fragt nach Erlaubnis, das geht nur direkt nach einem Tippen
+  function askSensors() {
+    const DO = window.DeviceOrientationEvent, DM = window.DeviceMotionEvent;
+    const needs = (DO && typeof DO.requestPermission === 'function') || (DM && typeof DM.requestPermission === 'function');
+    if (!needs) { enableSensors(); return; }
+    const reqs = [];
+    if (DO && DO.requestPermission) reqs.push(DO.requestPermission().catch(() => 'denied'));
+    if (DM && DM.requestPermission) reqs.push(DM.requestPermission().catch(() => 'denied'));
+    Promise.all(reqs).then(r => { if (r.includes('granted')) enableSensors(); });
+    removeEventListener('touchend', askSensors, true);
+    removeEventListener('click', askSensors, true);
+  }
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    addEventListener('touchend', askSensors, true);
+    addEventListener('click', askSensors, true);
+  } else if (window.DeviceOrientationEvent) {
+    enableSensors();
+  }
+
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
@@ -188,25 +286,35 @@
     bctx.clearRect(0, 0, W, H);
     fctx.clearRect(0, 0, W, H);
 
+    const k = Math.min(1, dt * 3.5);
+    gx += (gtx - gx) * k; gy += (gty - gy) * k;
+    const gl = Math.hypot(gx, gy) || 1, gdx = gx / gl, gdy = gy / gl;
+    // Scroll-Tempo glätten und begrenzen, dann abklingen lassen
+    scrollV += (Math.max(-900, Math.min(900, scrollAcc / Math.max(dt, 0.008))) - scrollV) * Math.min(1, dt * 10);
+    scrollAcc = 0;
+    scrollV *= Math.exp(-dt * 5);
+
     for (const f of flakes) {
       const x0 = f.x, y0 = f.y;
-      f.y += f.vy * dt;
-      f.x += (wind * (0.35 + f.z) + Math.cos(t * f.sw + f.ph) * f.amp * (0.4 + f.z)) * dt;
+      const lat = wind * (0.35 + f.z) + Math.cos(t * f.sw + f.ph) * f.amp * (0.4 + f.z);
+      f.x += (gdx * f.vy + gdy * lat) * dt;
+      f.y += (gdy * f.vy - gdx * lat) * dt - scrollV * (0.03 + f.z * 0.1) * dt;
       f.rot += f.vr * dt;
-      if (f.z > FRONT_Z && f.y > 0 && collide(f, x0, y0)) { Object.assign(f, make(false)); continue; }
-      if (f.y > H + 14) Object.assign(f, make(false));
-      else if (f.y < -90) f.y += H + 90;
-      if (f.x < -24) f.x += W + 48; else if (f.x > W + 24) f.x -= W + 48;
+      if (f.z > FRONT_Z && collide(f, x0, y0)) { Object.assign(f, make(false)); respawn(f, gdx, gdy); continue; }
+      if (f.y > H + 14) { f.y = -14; f.x = Math.random() * W; }
+      else if (f.y < -40) { f.y = H + 14; f.x = Math.random() * W; }
+      if (f.x < -24) { f.x = W + 24; f.y = Math.random() * H; }
+      else if (f.x > W + 24) { f.x = -24; f.y = Math.random() * H; }
       drawFlake(f.z > FRONT_Z ? fctx : bctx, f);
     }
     bctx.globalAlpha = 1; fctx.globalAlpha = 1;
 
-    for (const o of targets) if (o.vis) drawCap(o);
+    for (const o of targets) if (o.vis) { slide(o, gdx, gdy, dt); drawCap(o); }
 
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
-      b.vy += 340 * dt; b.vx *= 0.99; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.life <= 0 || b.y > H + 10) { bits.splice(i, 1); continue; }
+      b.vx += gdx * 340 * dt; b.vy += gdy * 340 * dt; b.vx *= 0.99; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.life <= 0 || b.y > H + 10 || b.y < -40 || b.x < -20 || b.x > W + 20) { bits.splice(i, 1); continue; }
       fctx.globalAlpha = Math.min(1, b.life * 1.5);
       const s = b.r * 3;
       fctx.drawImage(dot, b.x - s / 2, b.y - s / 2, s, s);
@@ -227,13 +335,12 @@
     lastPX = e.clientX;
   }, { passive: true });
   addEventListener('scroll', () => {
-    const dy = scrollY - lastScroll; lastScroll = scrollY;
-    for (const f of flakes) f.y -= dy * (0.12 + f.z * 0.3);
+    scrollAcc += scrollY - lastScroll; lastScroll = scrollY;
   }, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) running = false; else start();
   });
 
   resize();
-  window.Snow = { start, setTargets, shake };
+  window.Snow = { start, setTargets, shake, _g: () => [gx, gy] };
 })();
