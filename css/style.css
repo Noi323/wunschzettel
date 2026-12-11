@@ -22,7 +22,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--night-0); color: var(--cream); scroll-behavior: auto; }
+html { background: var(--night-0); color: var(--cream); scroll-behavior: auto; overflow-x: clip; }
 body {
   font-family: var(--serif);
   min-height: 100vh;
@@ -139,7 +139,7 @@ a { color: inherit; }
 .snow--front { z-index: 3; }
 .skyfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; image-rendering: pixelated; }
 
-.page { position: relative; z-index: 2; }
+.page { position: relative; z-index: 2; overflow-x: clip; }
 
 /* Einblenden nach dem Intro */
 .up { opacity: 0; transform: translateY(26px); }
