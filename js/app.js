@@ -94,7 +94,7 @@
 
   /* ---------- Statistik ---------- */
   function renderStats() {
-    const nums = wishes.map(w => parseInt(String(w.preis).replace(/\D/g, ''), 10)).filter(n => n > 0);
+    const nums = wishes.map(w => { const m = String(w.preis).match(/\d+/); return m ? +m[0] : 0; }).filter(n => n > 0);
     const herz = wishes.filter(w => w.prio === 3).length;
     $('#stats').innerHTML = `<b>${wishes.length}</b> Wünsche · <b>${herz}</b> Herzenswünsche · von <b>${Math.min(...nums)} €</b> bis <b>${Math.max(...nums)} €</b>`;
   }
