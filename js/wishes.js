@@ -1,0 +1,143 @@
+/* ==========================================================
+   DEIN WUNSCHZETTEL – hier änderst du die Wünsche.
+   ----------------------------------------------------------
+   prio:    3 = Herzenswunsch, 2 = würde mich sehr freuen, 1 = kleine Freude
+   icon:    ski, ticket, helm, kopfhoerer, hantel, dose, uhr, buch,
+            tastatur, lenkrad, kamera, geschenk
+   link:    leer lassen = automatische Websuche nach "suche"
+   featured: true = wird oben groß als Herzenswunsch Nr. 1 gezeigt
+   ========================================================== */
+window.WUNSCHZETTEL = {
+  name: 'Noah',
+  jahr: 2026,
+  bescherung: '2026-12-24T18:00:00',
+
+  kategorien: {
+    ski:       { label: 'Ski',          farbe: '#3d7bd9' },
+    gym:       { label: 'Gym',          farbe: '#d8343f' },
+    technik:   { label: 'Technik',      farbe: '#21946a' },
+    buecher:   { label: 'Bücher',       farbe: '#c18a2a' },
+    erlebnis:  { label: 'Erlebnisse',   farbe: '#8a5cd6' },
+    ueber:     { label: 'Überraschung', farbe: '#d9559a' },
+  },
+
+  wuensche: [
+    {
+      id: 'nightstick', featured: true,
+      titel: 'Fischer Nightstick 90',
+      untertitel: 'mit Tyrolia Attack LYT 11 GW',
+      kategorie: 'ski', prio: 3, preis: 'ca. 650 €', icon: 'ski',
+      notiz: 'Hab ich schon in 3D nachgebaut – jetzt hätte ich sie gern in echt unter den Füßen.',
+      details: 'Freeride-Ski mit Bindung in Weiß/Schwarz/Pink. Die Länge stimme ich vorher gern mit euch ab. Gebraucht in gutem Zustand wäre völlig okay.',
+      suche: 'Fischer Nightstick 90 Tyrolia Attack 11',
+    },
+    {
+      id: 'fahrstunden',
+      titel: 'Fahrstunden-Gutschein',
+      untertitel: 'für den Führerschein',
+      kategorie: 'erlebnis', prio: 3, preis: 'Betrag frei', icon: 'lenkrad',
+      notiz: 'Jede Stunde bringt mich näher an den Tag, an dem ich euch fahre.',
+      details: 'Ein Gutschein für meine Fahrschule – egal ob für eine Stunde oder mehrere. Den Namen der Fahrschule sag ich euch gern.',
+      suche: 'Fahrschule Gutschein',
+    },
+    {
+      id: 'kopfhoerer',
+      titel: 'Noise-Cancelling-Kopfhörer',
+      untertitel: 'Over-Ear, kabellos',
+      kategorie: 'technik', prio: 3, preis: 'ca. 350 €', icon: 'kopfhoerer',
+      notiz: 'Für konzentriertes Lernen, lange Zugfahrten und laute Gyms.',
+      details: 'Gute Geräuschunterdrückung ist mir am wichtigsten, z. B. Sony WH-1000XM6 oder Bose QuietComfort Ultra.',
+      suche: 'Sony WH-1000XM6',
+    },
+    {
+      id: 'skipass',
+      titel: 'Skitag mit der Crew',
+      untertitel: 'Tagesskipass Ischgl',
+      kategorie: 'erlebnis', prio: 2, preis: 'ca. 80 €', icon: 'ticket',
+      notiz: 'Ein Tag Pulverschnee mit den Jungs – das beste Geschenk ist Zeit am Berg.',
+      details: 'Ein Tagesskipass (oder ein Gutschein dafür) für die Silvretta Arena. Termin suchen wir uns dann zusammen aus.',
+      suche: 'Ischgl Tagesskipass',
+    },
+    {
+      id: 'helm',
+      titel: 'Skihelm mit Visier',
+      untertitel: 'statt Helm + Brille',
+      kategorie: 'ski', prio: 2, preis: 'ca. 180 €', icon: 'helm',
+      notiz: 'Damit die neuen Ski auch einen passenden Kopf bekommen.',
+      details: 'Helm mit integriertem Visier, gern in Schwarz. Größe M bis L – lieber vorher kurz fragen.',
+      suche: 'Skihelm mit Visier',
+    },
+    {
+      id: 'uhr',
+      titel: 'Smartwatch',
+      untertitel: 'mit Schlaf- & Trainingsdaten',
+      kategorie: 'technik', prio: 2, preis: 'ca. 450 €', icon: 'uhr',
+      notiz: 'Meine Apps lieben Gesundheitsdaten – die Uhr würde sie füttern.',
+      details: 'Am liebsten eine Apple Watch, weil sie direkt mit meinem iPhone und meinen eigenen Apps zusammenarbeitet.',
+      suche: 'Apple Watch',
+    },
+    {
+      id: 'guertel',
+      titel: 'Hebergürtel & Zughilfen',
+      untertitel: 'fürs schwere Training',
+      kategorie: 'gym', prio: 2, preis: 'ca. 70 €', icon: 'hantel',
+      notiz: 'Für die neuen Rekorde beim Kreuzheben.',
+      details: 'Ein stabiler Gürtel aus Leder oder mit Schnalle (10 mm) und ein Paar Zughilfen. Größe sage ich euch gern.',
+      suche: 'Hebergürtel Leder 10mm',
+    },
+    {
+      id: 'tastatur',
+      titel: 'Mechanische Tastatur',
+      untertitel: 'kompakt, für den Mac',
+      kategorie: 'technik', prio: 2, preis: 'ca. 150 €', icon: 'tastatur',
+      notiz: 'Ich schreibe jeden Tag Code – das soll sich gut anfühlen.',
+      details: 'Zum Beispiel eine Keychron im 75 %-Layout mit deutscher Tastenbelegung.',
+      suche: 'Keychron Tastatur deutsch 75%',
+    },
+    {
+      id: 'offers',
+      titel: '$100M Offers',
+      untertitel: 'Alex Hormozi',
+      kategorie: 'buecher', prio: 2, preis: 'ca. 25 €', icon: 'buch',
+      notiz: 'Für meine Geschäftsideen – lieber gelesen als nur davon gehört.',
+      details: 'Gern als gedrucktes Buch (Englisch oder Deutsch).',
+      suche: '$100M Offers Alex Hormozi Buch',
+    },
+    {
+      id: 'zerotoone',
+      titel: 'Zero to One',
+      untertitel: 'Peter Thiel',
+      kategorie: 'buecher', prio: 1, preis: 'ca. 15 €', icon: 'buch', iconFarben: { R: 'U', r: 'u' },
+      notiz: 'Wie man etwas wirklich Neues baut.',
+      details: 'Gedruckte Ausgabe, Sprache egal.',
+      suche: 'Zero to One Peter Thiel Buch',
+    },
+    {
+      id: 'protein',
+      titel: 'Protein-Vorrat',
+      untertitel: 'Whey, 2 kg',
+      kategorie: 'gym', prio: 1, preis: 'ca. 55 €', icon: 'dose',
+      notiz: 'Klingt unromantisch, wird aber garantiert aufgebraucht.',
+      details: 'Geschmack Vanille oder Schoko, z. B. von ESN oder More Nutrition.',
+      suche: 'ESN Designer Whey 2kg',
+    },
+    {
+      id: 'selfiestick',
+      titel: 'Unsichtbarer Selfie-Stick',
+      untertitel: 'für die Insta360',
+      kategorie: 'technik', prio: 1, preis: 'ca. 30 €', icon: 'kamera',
+      notiz: 'Für die Ski-Videos, bei denen der Stick einfach verschwindet.',
+      details: 'Der offizielle Insta360-Stick, gern in der 114-cm-Version.',
+      suche: 'Insta360 unsichtbarer Selfie Stick',
+    },
+    {
+      id: 'ueberraschung',
+      titel: 'Überrasch mich!',
+      untertitel: 'etwas, womit ich nicht rechne',
+      kategorie: 'ueber', prio: 1, preis: 'egal', icon: 'geschenk',
+      notiz: 'Ihr kennt mich am besten – ich bin gespannt.',
+      details: 'Alles, was euch spontan einfällt. Selbstgemachtes zählt doppelt.',
+      suche: '',
+    },
+  ],
+};

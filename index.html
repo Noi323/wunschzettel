@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Noahs Wunschzettel · Weihnachten 2026</title>
+  <meta name="description" content="Mein Wunschzettel für Weihnachten 2026 – vom Weihnachtsmann persönlich ausgeliefert.">
+  <meta name="theme-color" content="#05071a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='2' y='6' width='12' height='9' fill='%23d8343f'/%3E%3Crect x='1' y='4' width='14' height='3' fill='%23ff5560'/%3E%3Crect x='7' y='4' width='2' height='11' fill='%23f5c443'/%3E%3Crect x='4' y='1' width='3' height='3' fill='%23f5c443'/%3E%3Crect x='9' y='1' width='3' height='3' fill='%23f5c443'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-intro">
+
+  <!-- ===== INTRO ===== -->
+  <div class="intro" id="intro">
+    <div class="intro__stage" id="introStage"><canvas id="introCanvas" aria-hidden="true"></canvas></div>
+    <div class="intro__title" id="introTitle" aria-hidden="true">
+      <span class="intro__kicker" data-split>Ho ho ho!</span>
+      <span class="intro__big" data-split>Frohe Weihnachten</span>
+    </div>
+    <div class="intro__ui">
+      <button class="pixel-btn pixel-btn--ghost" id="introSound" type="button" aria-pressed="false">♪ Ton an</button>
+      <button class="pixel-btn" id="introSkip" type="button">Überspringen ›</button>
+    </div>
+  </div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <!-- ===== HINTERGRUND ===== -->
+  <div class="sky" aria-hidden="true">
+    <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+  <canvas class="snow snow--back" id="snowBack" aria-hidden="true"></canvas>
+  <canvas class="skyfx" id="skyfx" aria-hidden="true"></canvas>
+
+  <!-- ===== SEITE ===== -->
+  <div class="page">
+    <header class="hero">
+      <div class="garland" id="garland" aria-hidden="true"></div>
+      <div class="hero__inner">
+        <p class="eyebrow up">✦ Weihnachten 2026 ✦</p>
+        <h1 class="title up">
+          <span class="title__name">Noahs</span>
+          <span class="title__main">Wunschzettel</span>
+        </h1>
+        <p class="lead up">Liebe Familie, der Weihnachtsmann hat schon mal vorsortiert.
+          Hier hängt alles, worüber ich mich freuen würde – von der kleinen Freude bis zum Herzenswunsch.</p>
+
+        <div class="countdown up" id="countdown" aria-live="polite">
+          <div class="cd-row">
+            <div class="cd-box" data-cap data-cap-inset="6"><b id="cdD">--</b><span>Tage</span></div>
+            <div class="cd-box" data-cap data-cap-inset="6"><b id="cdH">--</b><span>Stunden</span></div>
+            <div class="cd-box" data-cap data-cap-inset="6"><b id="cdM">--</b><span>Minuten</span></div>
+            <div class="cd-box" data-cap data-cap-inset="6"><b id="cdS">--</b><span>Sekunden</span></div>
+          </div>
+          <p class="cd-caption" id="cdCaption">bis zur Bescherung · 24. Dezember, 18 Uhr</p>
+        </div>
+
+        <a class="scroll-hint up" href="#wuensche">
+          <span>Zu den Wünschen</span>
+          <svg viewBox="0 0 7 5" width="21" height="15" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v1H6v1H5v1H4v1H3V3H2V2H1V1H0z"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <section class="wishes" id="wuensche">
+      <div class="section-head up">
+        <p class="eyebrow">Die Liste</p>
+        <h2>Was unterm <em>Baum</em> liegen darf</h2>
+        <p class="stats" id="stats"></p>
+      </div>
+
+      <div class="featured up" id="featured"></div>
+
+      <nav class="filters up" id="filters" aria-label="Wünsche filtern"></nav>
+      <div class="grid" id="grid"></div>
+      <p class="hint up">Tipp: Fahr über einen Anhänger, dann schüttelt er den Schnee ab. Ein Klick packt den Wunsch aus.</p>
+    </section>
+
+    <footer class="footer">
+      <div class="footer__text up">
+        <p class="footer__big">Danke, dass ihr reinschaut!</p>
+        <p>Frohe Weihnachten und einen guten Rutsch – euer Noah</p>
+        <button class="pixel-btn pixel-btn--ghost" id="replay" type="button">↺ Intro nochmal ansehen</button>
+      </div>
+      <canvas id="village" aria-hidden="true"></canvas>
+    </footer>
+  </div>
+
+  <canvas class="snow snow--front" id="snowFront" aria-hidden="true"></canvas>
+
+  <div class="controls">
+    <button class="ctrl" id="soundBtn" type="button" aria-pressed="false" aria-label="Weihnachtsmusik an oder aus">
+      <svg class="i-off" viewBox="0 0 11 9" width="22" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4zM6 2h1v1H6zM10 2h1v1h-1zM7 3h1v1H7zM9 3h1v1H9zM8 4h1v1H8zM7 5h1v1H7zM9 5h1v1H9zM6 6h1v1H6zM10 6h1v1h-1z"/></svg>
+      <svg class="i-on" viewBox="0 0 11 9" width="22" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4zM6 3h1v3H6zM8 2h1v5H8zM10 1h1v7h-1z"/></svg>
+    </button>
+  </div>
+
+  <dialog class="gift" id="gift" aria-labelledby="giftTitle"></dialog>
+
+  <script src="js/wishes.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/village.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
