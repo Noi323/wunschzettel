@@ -5,10 +5,12 @@
   const front = document.getElementById('snowFront');
   const bctx = back.getContext('2d'), fctx = front.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FRONT_Z = 0.56, CW = 3, MAXH = 12;
+  const FRONT_Z = 0.56, CW = 3, MAXH = 30;
 
   let W = 0, H = 0, dpr = 1, t = 0, last = 0, running = false;
   let flakes = [], targets = [], bits = [];
+  // Schneewehe am unteren Bildschirmrand, wächst mit der Zeit
+  const ground = { ground: true, el: null, inset: 0, cols: null, vis: true };
   let mouseWind = 0, lastPX = null, lastScroll = scrollY;
   // Scrollen: nur eine sanfte, gedämpfte Tiefenwirkung statt harter Sprünge
   let scrollV = 0, scrollAcc = 0;
@@ -52,6 +54,7 @@
       ph: Math.random() * 6.28, sw: 0.5 + Math.random() * 1.3, amp: 8 + Math.random() * 22,
       rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.4,
       a: 0.35 + z * 0.6,
+      land: Math.random() < 0.45,
     };
   }
 
@@ -63,7 +66,7 @@
     bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const f of flakes) { f.x *= W / oldW; f.y *= H / oldH; }
-    const want = Math.round(Math.min(340, Math.max(90, W * H / 6200)) * (reduce ? 0.35 : 1));
+    const want = Math.round(Math.min(650, Math.max(230, W * H / 2700)) * (reduce ? 0.35 : 1));
     while (flakes.length < want) flakes.push(make(true));
     flakes.length = want;
   }
@@ -71,9 +74,22 @@
   function setTargets(els) {
     const old = new Map(targets.map(o => [o.el, o]));
     targets = [...els].map(el => old.get(el) || { el, cols: null, inset: +el.dataset.capInset || 8, rotEl: el.closest('[data-rot]') });
+    targets.push(ground);
   }
 
   function geom(o) {
+    if (o.ground) {
+      o.w = W; o.h = 0; o.cx = W / 2; o.cy = H; o.cos = 1; o.sin = 0; o.ang = 0;
+      const n = Math.max(2, Math.floor(W / CW));
+      if (!o.cols || o.cols.length !== n) {
+        const old = o.cols; o.cols = new Float32Array(n); o.n = n;
+        const top = W < 600 ? 16 : 24, ph = Math.random() * 6;
+        o.mx = new Float32Array(n);
+        for (let i = 0; i < n; i++) o.mx[i] = Math.min(top * (0.75 + 0.25 * Math.sin(i * 0.045 + ph)), 1 + Math.min(i, n - 1 - i) * 0.5);
+        if (old) for (let i = 0; i < n; i++) o.cols[i] = Math.min(o.mx[i], old[Math.floor(i * old.length / n)]);
+      }
+      return;
+    }
     const r = o.el.getBoundingClientRect();
     if (r.bottom < -40 || r.top > H + 40 || r.width === 0) { o.vis = false; return; }
     o.vis = true;
@@ -89,12 +105,15 @@
     if (!o.cols || o.cols.length !== n) {
       o.cols = new Float32Array(n);
       o.n = n;
-      if (!o.seeded) { o.seeded = true; const ph = Math.random() * 6; for (let i = 0; i < n; i++) o.cols[i] = maxH(o, i) * (0.42 + 0.18 * Math.sin(i * 0.35 + ph) + Math.random() * 0.12); }
+      o.mx = new Float32Array(n);
+      const ph = Math.random() * 6;
+      for (let i = 0; i < n; i++) o.mx[i] = Math.min(MAXH * (0.82 + 0.18 * Math.sin(i * 0.11 + ph)), 1.2 + Math.min(i, n - 1 - i) * 1.1);
+      if (!o.seeded) { o.seeded = true; for (let i = 0; i < n; i++) o.cols[i] = Math.min(o.mx[i], 5 * (0.6 + 0.3 * Math.sin(i * 0.35 + ph) + Math.random() * 0.2)); }
     }
     o.n = n;
   }
 
-  const maxH = (o, i) => Math.min(MAXH, 1.2 + Math.min(i, o.n - 1 - i) * 0.85);
+  const maxH = (o, i) => o.mx[i];
 
   function toLocal(o, x, y) {
     const dx = x - o.cx, dy = y - o.cy;
@@ -103,7 +122,7 @@
 
   function collide(f, x0, y0) {
     for (const o of targets) {
-      if (!o.vis) continue;
+      if (!o.vis || (!f.land && !o.ground)) continue;
       const [lx, ly] = toLocal(o, f.x, f.y);
       const i = Math.floor((lx + o.w / 2 - o.inset) / CW);
       if (i < 0 || i >= o.n) continue;
@@ -111,7 +130,7 @@
       if (ly < surf) continue;
       const [, ly0] = toLocal(o, x0, y0);
       if (ly0 > surf + 0.5) continue;
-      const add = Math.max(0.6, f.r * 0.75);
+      const add = Math.max(0.9, f.r * 1.05);
       const c = o.cols;
       c[i] = Math.min(maxH(o, i), c[i] + add);
       if (i > 0) c[i - 1] = Math.min(maxH(o, i - 1), c[i - 1] + add * 0.5);
@@ -140,7 +159,7 @@
     fctx.quadraticCurveTo(px, py, x0 + n * CW + 1, top);
     fctx.lineTo(x0 + n * CW + 1, top + 1);
     fctx.closePath();
-    const g = fctx.createLinearGradient(0, top - MAXH, 0, top + 1);
+    const g = fctx.createLinearGradient(0, top - (o.ground ? 24 : MAXH), 0, top + 1);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#f1f6ff'); g.addColorStop(1, '#cfdcf3');
     fctx.fillStyle = g;
     fctx.shadowColor = 'rgba(190,215,255,.55)'; fctx.shadowBlur = 6;
@@ -148,8 +167,8 @@
     fctx.restore();
   }
 
-  function shake(el) {
-    const o = targets.find(o => o.el === el);
+  function shake(el) { shakeObj(targets.find(o => o.el === el)); }
+  function shakeObj(o) {
     if (!o || !o.vis || !o.cols) return;
     const top = -o.h / 2, x0 = -o.w / 2 + o.inset;
     for (let i = 0; i < o.n; i++) {
@@ -193,12 +212,12 @@
 
   // Liegender Schnee rutscht ab, wenn der Anhänger (durchs Neigen) zu schräg steht
   function slide(o, gdx, gdy, dt) {
-    if (!o.cols) return;
+    if (!o.cols) return false;
     const lgx = gdx * o.cos + gdy * o.sin, lgy = -gdx * o.sin + gdy * o.cos;
     const slope = Math.atan2(Math.abs(lgx), lgy);
     // ab ca. 19° Schräglage rutscht er, je steiler desto schneller (px/s)
     const v = Math.min(170, (slope - 0.33) * 450);
-    if (v <= 0) return;
+    if (v <= 0) return false;
     const f = Math.min(0.92, v * dt / CW);
     const c = o.cols, n = o.n, dir = lgx >= 0 ? 1 : -1;
     const top = -o.h / 2, x0 = -o.w / 2 + o.inset;
@@ -221,10 +240,17 @@
         r: 0.9 + Math.random() * 1.6, life: 1.2 + Math.random() * 0.6,
       });
     }
+    return true;
+  }
+
+  // Der feine Schnee, den man nicht einzeln sieht, lässt die Haufen langsam wachsen
+  function dust(o, dt) {
+    const c = o.cols, mx = o.mx, k = dt * (o.ground ? 0.16 : 0.34);
+    for (let i = 0; i < o.n; i++) if (c[i] < mx[i]) c[i] = Math.min(mx[i], c[i] + k * Math.random() * 2);
   }
 
   function shakeAll() {
-    for (const o of targets) if (o.vis) shake(o.el);
+    for (const o of targets) if (o.vis) shakeObj(o);
   }
 
   // Handy-Neigung: Schwerkraftrichtung aus beta/gamma, passend zur Bildschirmdrehung
@@ -300,16 +326,16 @@
       f.x += (gdx * f.vy + gdy * lat) * dt;
       f.y += (gdy * f.vy - gdx * lat) * dt - scrollV * (0.03 + f.z * 0.1) * dt;
       f.rot += f.vr * dt;
-      if (f.z > FRONT_Z && collide(f, x0, y0)) { Object.assign(f, make(false)); respawn(f, gdx, gdy); continue; }
-      if (f.y > H + 14) { f.y = -14; f.x = Math.random() * W; }
-      else if (f.y < -40) { f.y = H + 14; f.x = Math.random() * W; }
+      if (f.z > FRONT_Z && collide(f, x0, y0)) { respawn(f, gdx, gdy); f.land = Math.random() < 0.45; continue; }
+      if (f.y > H + 14) { f.y = -14; f.x = Math.random() * W; f.land = Math.random() < 0.45; }
+      else if (f.y < -60) { f.y = H + 14; f.x = Math.random() * W; }
       if (f.x < -24) { f.x = W + 24; f.y = Math.random() * H; }
       else if (f.x > W + 24) { f.x = -24; f.y = Math.random() * H; }
       drawFlake(f.z > FRONT_Z ? fctx : bctx, f);
     }
     bctx.globalAlpha = 1; fctx.globalAlpha = 1;
 
-    for (const o of targets) if (o.vis) { slide(o, gdx, gdy, dt); drawCap(o); }
+    for (const o of targets) if (o.vis) { if (!slide(o, gdx, gdy, dt)) dust(o, dt); drawCap(o); }
 
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
