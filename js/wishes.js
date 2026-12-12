@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    prio:    3 = Herzenswunsch, 2 = würde mich sehr freuen, 1 = kleine Freude
    icon:    brille, kopfhoerer, laptop, film, filter, skihose, kart, tasche,
-            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, geschenk
+            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, parfum, geschenk
             (weitere: ski, ticket, helm, hantel, uhr, tastatur, lenkrad, kamera)
    link:    leer lassen = automatische Websuche nach "suche"
    featured: true = wird oben groß als Herzenswunsch Nr. 1 gezeigt
@@ -20,6 +20,7 @@ window.WUNSCHZETTEL = {
     gym:       { label: 'Gym',          farbe: '#d8343f' },
     erlebnis:  { label: 'Erlebnisse',   farbe: '#8a5cd6' },
     zuhause:   { label: 'Zuhause',      farbe: '#4f9a3a' },
+    style:     { label: 'Style',        farbe: '#2f8fa8' },
     buecher:   { label: 'Bücher',       farbe: '#c18a2a' },
     ueber:     { label: 'Überraschung', farbe: '#d9559a' },
   },
@@ -60,6 +61,15 @@ window.WUNSCHZETTEL = {
       notiz: 'Schwarz passt zu allem – und hält mich am Lift warm.',
       details: 'Eine Skihose der Marke GSOU SNOW in Schwarz. Die Größe sag ich euch gern.',
       link: 'https://www.amazon.de/s?k=GSOU+SNOW+Skihose+schwarz',
+    },
+    {
+      id: 'parfum',
+      titel: 'Lyora Parfüm',
+      untertitel: 'ein Duft von Lyora',
+      kategorie: 'style', prio: 2, preis: 'ca. 90 €', icon: 'parfum',
+      notiz: 'Gut riechen geht immer.',
+      details: 'Ein Parfüm von Lyora. Wer unsicher beim Duft ist: Es gibt auch ein Discovery Set zum Ausprobieren für ca. 30 €.',
+      link: 'https://lyora.de/collections/parfum',
     },
     {
       id: 'gokart',
