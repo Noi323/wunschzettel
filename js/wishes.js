@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    prio:    3 = Herzenswunsch, 2 = würde mich sehr freuen, 1 = kleine Freude
    icon:    brille, kopfhoerer, laptop, film, filter, skihose, kart, tasche,
-            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, parfum, geschenk
+            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, parfum, couch, teppich, geschenk
             (weitere: ski, ticket, helm, hantel, uhr, tastatur, lenkrad, kamera)
    link:    leer lassen = automatische Websuche nach "suche"
    featured: true = wird oben groß als Herzenswunsch Nr. 1 gezeigt
@@ -160,6 +160,24 @@ window.WUNSCHZETTEL = {
       notiz: 'Ein paar Dinge, die mein Zimmer zu meinem machen.',
       details: 'Deko für mein Zimmer – Lichter, Kerzen, Kleinigkeiten fürs Regal. Gern etwas Schlichtes in dunklen oder warmen Farben.',
       suche: 'Zimmer Deko',
+    },
+    {
+      id: 'couch',
+      titel: 'Couch',
+      untertitel: 'für mein Zimmer',
+      kategorie: 'zuhause', prio: 2, preis: 'gern als Zuschuss', icon: 'couch',
+      notiz: 'Endlich ein gemütlicher Platz zum Chillen mit Freunden.',
+      details: 'Eine Couch für mein Zimmer. Bitte vorher kurz absprechen, damit Maße und Farbe passen. Ein Zuschuss hilft genauso.',
+      suche: 'kleine Couch Jugendzimmer',
+    },
+    {
+      id: 'teppich',
+      titel: 'Teppich',
+      untertitel: 'für mein Zimmer',
+      kategorie: 'zuhause', prio: 1, preis: 'egal', icon: 'teppich',
+      notiz: 'Macht das Zimmer gleich viel wohnlicher.',
+      details: 'Ein Teppich für mein Zimmer, gern schlicht. Größe und Farbe kurz mit mir absprechen.',
+      suche: 'Teppich Jugendzimmer schlicht',
     },
     {
       id: 'bilder',
