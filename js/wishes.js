@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    prio:    3 = Herzenswunsch, 2 = würde mich sehr freuen, 1 = kleine Freude
    icon:    brille, kopfhoerer, laptop, film, filter, skihose, kart, tasche,
-            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, parfum, couch, teppich, geschenk
+            handtuch, dose, buch, pflanze, spruehflasche, laterne, bild, parfum, couch, teppich, logbuch, geschenk
             (weitere: ski, ticket, helm, hantel, uhr, tastatur, lenkrad, kamera)
    link:    leer lassen = automatische Websuche nach "suche"
    featured: true = wird oben groß als Herzenswunsch Nr. 1 gezeigt
@@ -124,6 +124,15 @@ window.WUNSCHZETTEL = {
       notiz: 'Gehört auf jede Bank.',
       details: 'Ein schnell trocknendes Handtuch fürs Gym.',
       suche: 'Gym Handtuch Mikrofaser',
+    },
+    {
+      id: 'tagebuch',
+      titel: 'Trainingstagebuch',
+      untertitel: 'Platz für 156 Workouts',
+      kategorie: 'gym', prio: 1, preis: 'ca. 16 €', icon: 'logbuch',
+      notiz: 'Damit ich meine Fortschritte im Gym schwarz auf weiß sehe.',
+      details: 'Ein Trainingstagebuch für das Krafttraining mit 156 Workouts, erhältlich in A5 und A6. Genau das hinter dem Link.',
+      link: 'https://www.amazon.de/dp/B0CZS5L13B',
     },
     {
       id: 'offers',
